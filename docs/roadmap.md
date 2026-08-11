@@ -19,11 +19,6 @@
 | Documentación del proyecto | ✅ Completa |
 | Aplicación | ⬜ Por construir |
 
-> **Si ya aplicaste una versión anterior del esquema**, vuelve a aplicarlo: las
-> tablas `clientes` y `entrevistas` cambiaron al pasar a entrada pública, y se
-> añadió `limites_uso`. Lo más rápido es borrar las tablas y ejecutar el
-> archivo entero otra vez.
-
 ---
 
 ## Fase 1 · Esqueleto
