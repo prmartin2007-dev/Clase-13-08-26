@@ -1,85 +1,159 @@
-# project-template
+# Asesor financiero conversacional
 
-Plantilla para empezar proyectos cuando trabajas con agentes de código (Claude Code, Cursor y compañía) sin que se pongan a escribir antes de entender qué estás construyendo.
+Una web donde una persona charla cinco minutos con un asistente y recibe un
+plan financiero hecho con sus números y explicado en castellano llano. La
+asesora ve a todos sus clientes en un panel.
 
----
-
-## ¿Qué es esto?
-
-Una plantilla de repositorio que impone un protocolo simple: **antes de tocar código, el agente lee la documentación del proyecto**.
-
-Si los documentos están vacíos, empieza haciendo preguntas — no escribiendo código. Si están rellenos, arranca con todo el contexto cargado y sin tener que volver a explicárselo en cada sesión.
-
-Es agnóstica al stack. El protocolo funciona igual con Next.js, Astro, FastAPI o cualquier otra cosa que decidas usar.
+**Este repositorio no contiene la aplicación. Contiene todo lo necesario para
+construirla.** Esa es la idea: aquí están las decisiones tomadas y las reglas
+escritas, y el código lo levantas tú con tu agente.
 
 ---
 
-## ¿Para quién es?
+## Cómo usar este repositorio
 
-- Founders y equipos pequeños que construyen productos con ayuda de agentes de IA y quieren reducir el rework.
-- Cualquiera que se haya cansado de explicarle al modelo el mismo contexto en cada conversación nueva.
+No hace falta que sepas programar. Vas a dirigir a un agente de IA, y este
+repositorio está preparado para que el agente sepa qué hacer sin que tengas que
+explicárselo.
 
----
+### 1. Descárgatelo
 
-## ¿Qué hay dentro?
+Botón verde **Code → Download ZIP**, y descomprímelo donde quieras. O clónalo,
+si te manejas con git.
 
-- **`CLAUDE.md`** — Contrato de entrada para el agente. Define qué leer, cómo registrar cambios, cómo configurar los MCPs del stack, qué no hacer y cuándo ejecutar revisiones de seguridad.
-- **`docs/`** — Ocho archivos vivos que capturan las decisiones que típicamente se pierden entre conversaciones: producto, arquitectura, modelo de datos, design system, business, roadmap, flujos de usuario y testing.
-- **`changelog/`** — Registro estructurado de cada cambio importante: qué, cuándo y por qué. **Llega vacío**: solo con el archivo que explica el formato.
-- **`mejoras/`** — Backlog de ideas que no entran en el sprint actual pero no se quieren perder.
-- **`.claude/`** — Configuración de Claude Code con permisos sensatos y slash commands custom para no tener que recordar el protocolo de memoria.
-- **`.github/`** — Plantillas de pull request e issues alineadas con el protocolo.
-- **`.template/`** — Historial de la plantilla en sí. Se borra al inicializar tu proyecto, así no arrastras cambios que no son tuyos.
-- Lo aburrido pero necesario: `.gitignore`, `.env.example`, `LICENSE`.
+### 2. Ábrelo con tu agente
 
----
+Abre la carpeta con Claude Code, Cursor o el que uses.
 
-## ¿Cómo funciona el protocolo?
+### 3. Dile que empiece
 
-1. **Cualquier sesión empieza leyendo `docs/`.** Si están vacíos o incompletos, el agente pregunta antes de actuar.
-2. **Cada cambio importante deja registro en `changelog/`** con qué se hizo, qué se modificó y por qué.
-3. **Si el cambio afecta a algo documentado, se actualiza el doc en la misma sesión.** No hay documentación desincronizada.
-4. **Con el stack ya decidido, el agente pregunta qué MCPs quieres** y con qué alcance: los globales que ya tengas, o servidores configurados a nivel de proyecto en `.mcp.json`. No instala nada por su cuenta ni antes de que haya stack.
-5. **Antes de mergear a producción**, se ejecuta `/security-review` para detectar vulnerabilidades, credenciales filtradas y problemas comunes.
-6. **Las ideas que no entran ahora se anotan en `mejoras/`** sin interrumpir el flujo actual.
+Literalmente esto:
 
----
+```text
+Lee CLAUDE.md y toda la documentación de docs/, dime en qué fase está el
+proyecto según docs/roadmap.md y empecemos por ahí.
+```
 
-## ¿Cómo empezar?
+Eso es todo. El agente lee las reglas del proyecto, ve las fases pendientes y
+arranca por la primera. **No tienes que escribir prompts largos**: el trabajo
+de explicarle el proyecto ya está hecho, y está hecho en `docs/`.
 
-1. Usa este repo como plantilla en GitHub (botón **"Use this template"**) o clónalo directamente.
-2. Abre el proyecto en Claude Code, Cursor o el agente que prefieras.
-3. Cuando el agente lea `CLAUDE.md` por primera vez, te preguntará qué quieres construir y para quién. Responde y deja que vaya completando los docs contigo, uno a uno.
-4. Con los docs rellenos, el agente **inicializa el proyecto**: reescribe este README para tu producto, rellena los datos de `CLAUDE.md`, ajusta la licencia y `.env.example`, borra `.template/` y deja el changelog con su primera entrada real. Lo hace solo; si quieres forzarlo, usa `/init-proyecto`.
-5. A partir de ahí, arranca el desarrollo. Cada sesión nueva entra ya con todo el contexto cargado.
+### 4. Ve fase por fase
 
----
+`docs/roadmap.md` divide la construcción en nueve fases. Cada una termina con
+un **«hecho cuando…»** que puedes comprobar tú mismo usando la aplicación o
+mirando la base de datos, sin leer una línea de código.
 
-## Convenciones
+La única regla importante: **no pases a la fase siguiente si la actual no ha
+pasado su comprobación.** Un fallo arrastrado tres fases es mucho más difícil
+de encontrar que uno recién hecho.
 
-- Gestor de paquetes: **pnpm v11** (no npm, no yarn).
-- El resto de convenciones (idioma, naming, estilo) se decide al rellenar `CLAUDE.md` y `docs/architecture.md`.
+### Antes de empezar necesitarás
 
----
-
-## Adaptar para tu proyecto
-
-No tienes que hacerlo a mano: el agente lo hace en la inicialización, siguiendo el checklist de la sección "Inicialización del proyecto" de `CLAUDE.md`. Lo que cambia:
-
-| Archivo | Qué pasa con él |
-|---------|-----------------|
-| `README.md` | Se reescribe entero para tu producto (este texto desaparece) |
-| `CLAUDE.md` | Se rellenan nombre, stack, estructura y convenciones |
-| `LICENSE` | Se sustituyen `[YEAR]` y `[AUTHOR]` |
-| `.env.example` | Se queda solo con las variables de tu stack |
-| `changelog/` | Recibe la primera entrada real del proyecto |
-| `mejoras/backlog.md` | Se limpia el ejemplo |
-| `.template/` | Se borra |
-
-El criterio es simple: cuando termina la inicialización, **ningún archivo del repo se describe a sí mismo como plantilla**. Todo habla de tu proyecto.
+- Una **clave de API de Anthropic** (en `console.anthropic.com`), con saldo.
+- Un **proyecto de Supabase** (gratis, en `supabase.com`). Elige **región
+  europea**: vamos a guardar datos financieros de personas reales.
+- **Node.js** y **pnpm** instalados.
 
 ---
 
-## Licencia
+## Una cosa que conviene saber antes
 
-MIT. Ver [`LICENSE`](./LICENSE).
+**Tu código no va a ser igual al de la clase, ni al de tus compañeros.**
+
+Le estás pidiendo a un agente que construya algo, y un agente no da dos veces
+la misma respuesta. Los nombres de los archivos cambiarán, la estructura puede
+cambiar y el diseño casi seguro que cambia.
+
+No es un error. Lo que tiene que coincidir no es el código, es **el
+comportamiento**. Por eso cada fase del roadmap se comprueba por lo que la
+aplicación hace, no por cómo está escrita por dentro.
+
+---
+
+## Qué contiene
+
+### La documentación · `docs/`
+
+El corazón del repositorio. Ocho documentos que responden a todo lo que un
+agente necesita saber antes de escribir una línea.
+
+| Archivo | Responde a |
+|---|---|
+| `prd.md` | Qué construimos y para quién |
+| `business.md` | Por qué tiene valor y qué **no se puede hacer por ley** |
+| `architecture.md` | Cómo encajan las piezas, y las trampas ya conocidas |
+| `data-model.md` | Qué se guarda y por qué |
+| `design-system.md` | Cómo se ve y cómo suena |
+| `roadmap.md` | **Las nueve fases.** Por aquí se empieza |
+| `user-flows.md` | Qué hace el cliente y qué hace la asesora |
+| `testing.md` | Cómo se comprueba que funciona |
+
+### El criterio financiero · `docs/criterio/`
+
+Las reglas del negocio, heredadas de las sesiones anteriores del curso. No son
+documentación de apoyo: son **la especificación**. Definen cuánto puede
+invertir alguien al mes, qué cartera le corresponde, qué hacer si su meta no es
+alcanzable y qué está terminantemente prohibido recomendar.
+
+`reglas-recomendacion.md` es la única fuente de verdad financiera. Si algo la
+contradice, manda ella.
+
+### El motor de cálculo · `src/lib/motor/`
+
+**Esto ya está hecho, verificado, y no se toca.**
+
+Es la parte que no puede salir mal: calcula rentabilidades, proyecciones y
+probabilidades. Está traducido desde un motor original en Python y hay **95
+pruebas** que comprueban que da exactamente las mismas cifras.
+
+Si tu agente propone «mejorarlo» o reescribirlo, dile que no. Esas pruebas son
+la garantía de que las cuentas están bien.
+
+### El esquema de la base de datos · `supabase/`
+
+También hecho. Las tablas donde se guardan los clientes, las conversaciones y
+los datos capturados, con la seguridad ya configurada. Te lo damos listo para
+no perder la sesión explicando qué es cada columna.
+
+### Material de clase · `material-clase/`
+
+`GUION-CLIENTE-PRUEBA.md` es un cliente inventado —Laura, 40 años, diseñadora—
+con todas sus respuestas ya escritas. Sirve para probar la entrevista sin
+inventarte nada sobre la marcha, y trae la tabla de cómo tiene que quedar el
+resultado para que compares.
+
+Úsalo en cuanto tengas la captura de datos funcionando. Es la prueba que más
+fallos reales detecta.
+
+### El resto
+
+`CLAUDE.md` son las instrucciones permanentes para el agente: qué leer, qué
+está prohibido y cómo registrar los cambios. `changelog/` guarda el historial
+de lo que se va haciendo, y `mejoras/` las ideas que quedan para más adelante.
+
+---
+
+## Lo que hace especial a este proyecto
+
+Casi todo lo que construyas con IA da igual si se equivoca un poco. Esto no: si
+el sistema le dice a alguien que llegará a su meta cuando no va a llegar, hace
+daño de verdad.
+
+Por eso hay una regla que lo ordena todo:
+
+> **El modelo de lenguaje entrevista y redacta. Nunca calcula.**
+
+Los números los pone el motor, que es código y está probado. El modelo recibe
+las cifras ya hechas y su único trabajo es traducirlas a algo que se entienda.
+
+Verás esa decisión repetida por toda la documentación. Merece la pena entender
+por qué está ahí: es el tipo de decisión que vas a tener que tomar tú en tu
+próximo proyecto.
+
+---
+
+## Aviso
+
+Este sistema ofrece **orientación educativa**, no asesoramiento financiero
+regulado. No recomienda productos concretos ni promete rentabilidades.

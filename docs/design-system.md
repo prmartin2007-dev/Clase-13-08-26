@@ -1,102 +1,118 @@
 # Design System
 
-<!-- Fuente de verdad visual del proyecto.
-     Consultar antes de crear cualquier componente nuevo.
-     Actualizar cuando se añadan nuevos patrones, componentes o se modifique la identidad visual. -->
+> Cómo se ve y cómo suena el producto.
+> Regla rectora: **el usuario está hablando de su dinero y probablemente está
+> algo incómodo.** Todo lo demás se deduce de ahí.
 
 ---
 
-## Paleta de colores
+## Principios
 
-<!-- Define todos los colores con su rol semántico y código hex.
-     Ejemplo:
-     | Rol | Nombre | Hex |
-     |-----|--------|-----|
-     | Primary | Violeta principal | #7665FF |
-     | Secondary | ... | ... |
-     | Accent | ... | ... |
-     | Background | Fondo base | #FFFFFF |
-     | Surface | Fondo de cards | #F8F8F8 |
-     | Text primary | Texto principal | #111111 |
-     | Text secondary | Texto secundario | #666666 |
-     | Success | Estados positivos | #22C55E |
-     | Error | Estados de error | #EF4444 |
-     | Warning | Advertencias | #F59E0B |
--->
+**1. Calma antes que impacto.** Nada de degradados agresivos, animaciones que
+saltan ni cifras gigantes en rojo. Un diagnóstico financiero que asusta se
+cierra sin leer.
 
-| Rol | Nombre | Hex |
-|-----|--------|-----|
-| Primary | <!-- --> | <!-- --> |
-| Secondary | <!-- --> | <!-- --> |
-| Background | <!-- --> | <!-- --> |
-| Text primary | <!-- --> | <!-- --> |
-| Error | <!-- --> | <!-- --> |
+**2. Una cosa por pantalla.** La entrevista muestra una pregunta. El plan se
+lee por secciones. Si caben dos cosas, mejor que quepa una.
+
+**3. Cero jerga sin traducir.** Si aparece un término técnico, se explica en la
+misma frase con palabras corrientes. «Renta fija — básicamente prestar dinero a
+estados y empresas a cambio de un interés, la parte tranquila de la cartera.»
+
+**4. La incertidumbre se muestra, no se esconde.** Nunca una cifra sola cuando
+en realidad hay una horquilla. Un número exacto transmite una precisión que el
+sistema no tiene.
+
+**5. Los datos incompletos se ven.** Un dato `estimado` no se pinta igual que
+uno `confirmado`. La calidad del dato es información, no ruido interno.
 
 ---
 
-## Tipografía
+## Tono de voz
 
-<!-- Define fuentes, tamaños y pesos.
-     Ejemplo:
-     - **Display / Headings:** Fraunces, serif
-     - **Body:** Outfit, sans-serif
-     - **Monospace / Code:** Space Mono
-     
-     | Nivel | Fuente | Tamaño | Peso |
-     |-------|--------|--------|------|
-     | H1 | Fraunces | 48px | 700 |
-     | H2 | Fraunces | 36px | 600 |
-     | Body | Outfit | 16px | 400 |
-     | Caption | Outfit | 12px | 400 |
--->
+De tú, cercano y profesional. Frases cortas. Segunda persona.
 
----
+**Nunca se juzgan las cifras del cliente.** Ni «qué poco ahorras» ni «vas
+fenomenal». Acuse de recibo neutro y cálido, y a la siguiente pregunta. Esta
+regla es del criterio, no una preferencia de estilo: alguien que se siente
+juzgado deja de dar datos reales.
 
-## Espaciado y grid
+Cada cifra se ancla a la vida del cliente: no «aportación de 640 €» sino
+«640 € al mes, que es el 80 % de lo que ya te queda libre».
 
-<!-- Define la escala de espaciado y el sistema de grid.
-     Ejemplo:
-     - Escala: 4px base (4, 8, 12, 16, 24, 32, 48, 64, 96)
-     - Grid: 12 columnas, gutter 24px, max-width 1200px -->
+Los porcentajes de cartera se expresan siempre en formato **«de cada 100 € que
+inviertas: X a bolsa mundial, Y a renta fija…»**. Nadie piensa en porcentajes;
+todo el mundo piensa en cien euros.
 
 ---
 
-## Estilo de componentes
+## Color
 
-<!-- Describe las decisiones de estilo que aplican globalmente.
-     Ejemplo:
-     - Border radius: 8px para cards, 4px para inputs, full para badges
-     - Sombras: solo en modales y dropdowns, nunca decorativas
-     - Densidad: compacta (menos padding) en tablas, estándar en el resto
-     - Iconos: Lucide React, tamaño base 20px -->
+Paleta sobria de base, con el color reservado para significar algo.
 
----
+| Uso | Criterio |
+|---|---|
+| Base | Neutros. Fondo claro, texto de alto contraste. |
+| Acento | Un único color de marca, para acciones primarias. |
+| Bandas de probabilidad | La escala de R10 (Alta / Razonable / Frágil / Baja) es el **único** sitio donde se usa semáforo. |
+| Calidad del dato | `confirmado` neutro · `estimado` atenuado · `pendiente` marcado como hueco a rellenar, no como error. |
 
-## Tono visual
-
-<!-- Descripción en prosa del look & feel.
-     Qué sensación debe transmitir el producto. Qué NO debe parecer.
-     Ejemplo:
-     "Profesional pero accesible. No corporativo ni frío.
-      Limpio, con espacio para respirar. Nada de efectos decorativos gratuitos.
-      La información es el protagonista, la UI desaparece." -->
+El color nunca es el único portador de significado: siempre acompañado de
+texto o icono. Hay usuarios que no lo distinguen.
 
 ---
 
-## Componentes definidos
+## Componentes clave
 
-<!-- A medida que se crean componentes reutilizables, documentarlos aquí.
-     Nombre, propósito, props principales, cuándo usarlo y cuándo no.
-     Ejemplo:
-     
-     ### StatusBadge
-     Muestra el estado de un elemento (activo, inactivo, pendiente).
-     Props: `status: 'active' | 'inactive' | 'pending'`
-     Usar en tablas y cards. No usar en formularios. -->
+**Chat de entrevista.** Ocupa la pantalla. Burbujas diferenciadas, campo de
+texto siempre visible, indicador de que el asistente está pensando. Sin barra
+de navegación que invite a irse.
+
+**Barra de progreso de los 8 bloques.** Lateral en escritorio, superior en
+móvil. Muestra qué bloques llevan datos. Reduce el abandono porque convierte
+una conversación de duración desconocida en una barra que avanza.
+
+**Resumen editable.** Cada dato en su fila, en lenguaje llano, editable al
+clicar. No es un formulario: es una lista de frases que se pueden corregir.
+
+**Tarjeta de plan.** Las 8 secciones, cada una plegable. Máximo una pantalla
+por sección.
+
+**Fila de cliente (panel).** Nombre, meta, plazo, banda de probabilidad y
+estado. La banda es lo que se escanea: es lo que responde «¿quién necesita que
+le llame?».
 
 ---
 
-## Referencias visuales
+## Visualizaciones del panel
 
-<!-- Links o descripciones de diseños, productos o webs que han servido de referencia.
-     Útil para mantener coherencia cuando entra alguien nuevo al proyecto. -->
+Cuatro, y ninguna más hasta que se demuestre que hace falta:
+
+1. **Probabilidad de cumplimiento** — indicador con su banda. El dato que
+   resume todo.
+2. **Composición de la cartera** — anillo con las clases de activo.
+3. **Proyección** — área con p10 / p50 / p90 en el tiempo. La anchura de la
+   banda *es* el mensaje: comunica incertidumbre mejor que cualquier texto.
+4. **Prioridades de R1** — checklist del orden del ahorro, con lo cumplido
+   marcado.
+
+Todas en euros de hoy, y con los supuestos accesibles.
+
+---
+
+## Accesibilidad
+
+- Contraste mínimo AA.
+- Todo operable por teclado; el chat es lo primero que debe funcionar así.
+- Texto base de 16 px o más. El usuario objetivo llega a 55 años.
+- Nada que dependa solo del color.
+
+---
+
+## Móvil
+
+La entrevista se diseña **primero para móvil**: es donde va a ocurrir. Campo de
+texto que no lo tape el teclado, burbujas cómodas, progreso arriba.
+
+El panel de la asesora se diseña primero para escritorio: es donde se trabaja
+con una tabla y cuatro gráficos.

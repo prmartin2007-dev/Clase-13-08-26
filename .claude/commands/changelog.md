@@ -5,4 +5,4 @@ Crea una nueva entrada en `changelog/` siguiendo el protocolo del proyecto.
 3. Rellena las tres secciones obligatorias: qué se hizo, qué archivos se modificaron, por qué.
 4. Si el cambio afecta algún documento de `docs/`, recuérdale al usuario que hay que actualizarlo en esta misma sesión.
 
-Si existe la carpeta `.template/` y el cambio es sobre la plantilla en sí (CLAUDE.md, docs vacíos, comandos, plantillas de GitHub), escribe la entrada en `.template/changelog/` en lugar de `changelog/`. La carpeta `changelog/` se reserva para el proyecto que use la plantilla.
+5. Si el cambio te ha costado tiempo por una trampa del stack (un error confuso, una solución que la documentación oficial da mal), añádela además a "Trampas conocidas del stack" en `docs/architecture.md`. Es lo que evita que la siguiente sesión la repita.

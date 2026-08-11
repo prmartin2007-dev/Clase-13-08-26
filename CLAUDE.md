@@ -5,68 +5,135 @@ Lee este archivo completo antes de hacer cualquier cambio.
 
 ## Estado del proyecto y arranque
 
-Antes de hacer cualquier cosa, comprueba el estado del repositorio:
+La documentación de `docs/` está **completa**. Antes de tocar nada:
 
-1. Lee todos los archivos de `docs/`
-2. Comprueba si existe la carpeta `.template/`. Si existe, este repo sigue siendo la plantilla
-   sin inicializar: hay andamiaje, todavía no hay proyecto.
-3. Si los documentos están vacíos o incompletos (solo tienen comentarios, sin contenido real):
-   - No escribas código
-   - No rellenes nada todavía
-   - Empieza con esta pregunta: "¿Qué quieres construir y para quién?"
-   - A partir de la respuesta, haz las preguntas necesarias para completar 
-     los documentos de docs/ en este orden: prd.md → business.md → 
-     design-system.md → architecture.md → data-model.md → roadmap.md → user-flows.md
-   - Confirma con el usuario antes de pasar al siguiente documento
-   - Cuando todos estén rellenos, ejecuta la **inicialización del proyecto** (sección
-     siguiente) y solo después pregunta: "¿Empezamos a construir?"
+1. Lee todos los archivos de `docs/` — incluida la subcarpeta `docs/criterio/`,
+   que contiene el criterio financiero del sistema.
+2. Lee `docs/roadmap.md` y localiza en qué fase está el proyecto.
+3. Lee «Trampas conocidas del stack» en `docs/architecture.md`. Están ahí
+   porque ya nos costaron tiempo: te ahorran repetirlo.
 
-4. Si los documentos ya tienen contenido: lee todo lo que haya en `docs/` antes de actuar.
-   Si además `.template/` sigue existiendo, la inicialización quedó a medias: avisa al usuario
-   y ofrécete a completarla antes de seguir.
+No empieces a escribir código sin haber hecho lo anterior. Si algo de la
+documentación contradice lo que te pide el usuario, dilo antes de actuar.
 
 ---
 
-## Inicialización del proyecto (una sola vez)
+## Descripción del proyecto
 
-Esta plantilla se distribuye con documentación que habla **de la plantilla**, no del proyecto.
-En cuanto los documentos de `docs/` estén rellenos, conviértela en el repo de *este* proyecto.
-Hazlo por iniciativa propia, sin esperar a que el usuario lo pida.
+Asesor financiero conversacional. Una persona mantiene una conversación de
+cinco minutos en lenguaje natural y recibe un plan financiero personalizado
+escrito en castellano llano. La asesora ve todos sus clientes en un panel.
 
-Puedes lanzar el proceso completo con `/init-proyecto`.
+Dos piezas que no se mezclan: un modelo de lenguaje que entrevista y redacta, y
+un motor de cálculo determinista que hace todas las cuentas.
 
-**Checklist de inicialización:**
+**Nombre:** clase-agente-financiero
+**Descripción:** Entrevista financiera conversacional con diagnóstico calculado y plan en lenguaje llano.
+**Estado actual:** En desarrollo — ver `docs/roadmap.md`
 
-1. **`README.md`** — reescríbelo entero para el proyecto, a partir de lo que hay en `docs/`.
-   Debe explicar el producto, no la plantilla. Estructura sugerida: nombre y descripción de
-   una línea, qué problema resuelve, requisitos previos, variables de entorno (referencia a
-   `.env.example`), instalación y desarrollo (`pnpm install`, `pnpm dev`), estructura de
-   carpetas, cómo contribuir (referencia a `CLAUDE.md` y al protocolo) y estado del proyecto.
-2. **`CLAUDE.md`** — rellena los placeholders de este mismo archivo: nombre, descripción,
-   estado, stack tecnológico, estructura de carpetas, convenciones de código y "Qué NO hacer".
-   Borra los comentarios `<!-- ... -->` que ya no apliquen, esta sección de inicialización
-   (deja de tener sentido una vez hecha), el comando `.claude/commands/init-proyecto.md` y las
-   referencias a `.template/` del arranque y del protocolo de changelog. El "Protocolo de MCPs"
-   se queda: sigue aplicando cada vez que entre una integración nueva.
-3. **`LICENSE`** — sustituye `[YEAR]` y `[AUTHOR]` por los valores reales. Pregunta el nombre
-   del autor si no lo sabes.
-4. **`.env.example`** — deja solo las variables que el stack elegido necesita de verdad.
-5. **MCPs** — con el stack ya decidido, pregunta al usuario qué servidores MCP quiere y con qué
-   alcance, siguiendo el "Protocolo de MCPs" (o lanza `/mcp-setup`).
-6. **`changelog/`** — debe quedar sin entradas heredadas. Crea la primera entrada real del
-   proyecto (tipo: Configuración) describiendo la inicialización, y quita de
-   `changelog/README.md` la referencia a la plantilla (o borra el archivo).
-7. **`mejoras/backlog.md`** — borra el ejemplo comentado y déjalo listo para entradas reales.
-8. **`.template/`** — bórrala entera (`rm -rf .template`). Es el historial de la plantilla, no
-   del proyecto.
-9. **Verificación final** — busca referencias sobrantes:
-   `grep -ril "plantilla\|template" . --exclude-dir=.git --exclude-dir=node_modules`.
-   Revisa cada resultado y corrígelo si habla de la plantilla en lugar del proyecto.
+---
 
-**Regla general:** después de la inicialización, ningún archivo del repo debe describirse a sí
-mismo como plantilla ni explicar cómo usar la plantilla. Toda la documentación habla del
-producto que se está construyendo. Si más adelante encuentras un resto de la plantilla en
-cualquier archivo, corrígelo en esa misma sesión.
+## Documentación de referencia
+
+| Archivo | Qué contiene |
+|---|---|
+| `docs/prd.md` | Qué construimos y para quién |
+| `docs/business.md` | Modelo de valor y **restricciones regulatorias** |
+| `docs/architecture.md` | Decisiones técnicas y trampas del stack |
+| `docs/data-model.md` | Tablas y contrato de la ficha |
+| `docs/design-system.md` | Tono, color y componentes |
+| `docs/roadmap.md` | Fases y criterios de aceptación |
+| `docs/user-flows.md` | Recorridos de cliente y asesora |
+| `docs/testing.md` | Estrategia de pruebas |
+| `docs/criterio/` | **El criterio financiero.** Reglas R1–R10, plantilla de entrevista, instrucciones del motor |
+
+**Orden de autoridad:** si `docs/criterio/reglas-recomendacion.md` contradice a
+cualquier otro documento, manda el criterio. Es la única fuente de verdad
+financiera. `docs/criterio/politica-inversion.md` está **derogado**: no lo leas.
+
+---
+
+## Stack tecnológico
+
+- Framework: Next.js 16 (App Router) + TypeScript
+- Base de datos: Supabase (PostgreSQL + Auth), región europea
+- Estilos: Tailwind CSS
+- Modelo de lenguaje: API de Anthropic (`claude-sonnet-5`), solo desde servidor
+- Gráficos: Recharts
+- Tests: Vitest
+- Despliegue: Vercel
+
+---
+
+## Estructura de carpetas
+
+```
+src/
+├── app/            → rutas (App Router) y rutas de servidor en app/api/
+├── components/     → componentes reutilizables
+├── lib/
+│   ├── motor/      → MOTOR DE CÁLCULO VERIFICADO. No tocar.
+│   ├── supabase/   → clientes de base de datos
+│   └── claude/     → prompts y definición de herramientas
+└── types/          → tipos compartidos
+
+docs/               → documentación del proyecto
+└── criterio/       → el criterio financiero heredado
+motor-python/       → motor original + baseline (oráculo de los tests)
+supabase/           → migraciones
+material-clase/     → material didáctico
+changelog/          → registro de cambios
+mejoras/            → ideas futuras no implementadas
+```
+
+---
+
+## Convenciones de código
+
+- Gestor de paquetes: pnpm v11. No usar npm ni yarn.
+- TypeScript estricto. No usar `any`.
+- Idioma de comentarios, nombres de dominio y textos: **español**.
+- Los nombres del dominio financiero se escriben como en el criterio:
+  `flujoLibre`, `aportacionPropuesta`, `colchonMeses`. No se traducen al inglés,
+  para que la trazabilidad con `docs/criterio/` sea directa.
+- Nombrado de componentes: PascalCase. Archivos: kebab-case.
+- Los comentarios explican **por qué**, no qué. El qué ya lo dice el código.
+
+---
+
+## Qué NO hacer
+
+### Del dominio — rompen el producto
+
+- **El modelo de lenguaje no calcula nunca.** Entrevista y redacta. Todo número
+  sale del motor. Si te ves escribiendo una cuenta dentro de un prompt, párate.
+- **No inventes ni completes datos del cliente.** Lo que no dé, se etiqueta
+  `pendiente`. Nunca un número plausible.
+- **No nombres productos concretos.** «Un fondo indexado mundial» como
+  categoría, sí. Una gestora, un fondo o un ticker, jamás.
+- **No prometas rentabilidades.** Siempre horquillas y probabilidades con sus
+  supuestos declarados.
+- **No subas el riesgo para que una meta cuadre.** Única excepción, la de R4.
+- **No omitas el descargo** de orientación educativa en ningún plan emitido.
+
+### Del código
+
+- **No toques `src/lib/motor/`.** Es un port verificado con 95 tests. Si crees
+  que hay que cambiarlo, pregunta antes. Si un test del motor falla, el fallo
+  está en lo que lo rodea, no en él.
+- **No dupliques valores de criterio.** Viven solo en
+  `src/lib/motor/supuestos.ts`. Si cambia una regla, se cambia ahí y se
+  regenera el baseline con `pnpm baseline`.
+- **No desactives un test para que pase el build.**
+- **No crees políticas RLS para el rol `anon`.** El cliente nunca habla con la
+  base de datos.
+- **No pongas `NEXT_PUBLIC_` a `SUPABASE_SERVICE_ROLE_KEY`.** Ese prefijo
+  empaqueta la variable en el JavaScript del navegador.
+- **No sobrescribas una ficha cerrada.** Se versiona.
+- **No uses `npm` ni `yarn`.** Siempre `pnpm` (v11).
+- No escribir claves ni tokens reales en `.mcp.json`: el archivo se commitea.
+  Usa `${VARIABLE}` y guarda el valor en `.env.local`.
+- No instalar servidores MCP por tu cuenta: pregunta antes, según el protocolo.
 
 ---
 
@@ -78,11 +145,9 @@ decisión del usuario, no tuya: **pregunta, no instales por tu cuenta**.
 
 ### Cuándo preguntar
 
-- Al terminar `docs/architecture.md`, cuando el stack ya está decidido (forma parte de la
-  inicialización del proyecto).
-- Cada vez que se añada una integración nueva al stack más adelante.
+- Cada vez que se añada una integración nueva al stack.
 
-Fuera de esos dos momentos, no saques el tema.
+Fuera de ese momento, no saques el tema.
 
 ### Cómo preguntar
 
@@ -110,10 +175,9 @@ Fuera de esos dos momentos, no saques el tema.
    Si el mismo servidor está definido en varios sitios, gana el de mayor precedencia:
    local → proyecto → usuario. Avísale si eso puede pisar algo que ya tenga.
 
-4. **Pide las credenciales una a una, por su nombre exacto** (`RESEND_API_KEY`,
-   `SUPABASE_ACCESS_TOKEN`…) y solo las del servidor que se vaya a configurar. Muchos servidores
-   remotos usan OAuth y no piden clave: en ese caso añádelos y dile que ejecute `/mcp` para
-   autenticarse.
+4. **Pide las credenciales una a una, por su nombre exacto** (`SUPABASE_ACCESS_TOKEN`…) y solo las
+   del servidor que se vaya a configurar. Muchos servidores remotos usan OAuth y no piden clave: en
+   ese caso añádelos y dile que ejecute `/mcp` para autenticarse.
 
 ### Cómo configurarlo
 
@@ -164,102 +228,6 @@ es el comportamiento esperado, no un fallo.
 
 ---
 
-## Descripción del proyecto
-
-<!-- Escribe aquí 3-4 líneas que expliquen qué es este proyecto, qué problema resuelve y para quién.
-     Ejemplo:
-     "Plataforma web para que coleccionistas de vinilos cataloguen y compartan sus colecciones.
-     Usuario objetivo: adultos 25-45 con colecciones físicas que quieren digitalizar su catálogo.
-     Stack principal: Next.js + Supabase + Vercel." -->
-
-**Nombre:** <!-- nombre-del-proyecto -->
-**Descripción:** <!-- una frase -->
-**Estado actual:** <!-- En desarrollo / Beta / Producción -->
-
----
-
-## Documentación de referencia
-
-Lee todo lo que haya en `docs/` antes de empezar a trabajar. Si algún archivo está vacío
-(solo tiene comentarios) o incompleto, pregunta al usuario para rellenarlo antes de actuar.
-
-Si un archivo de `docs/` no existe todavía, pregunta antes de asumir.
-
----
-
-## Stack tecnológico
-
-<!-- Completa esto con el stack real del proyecto.
-     Ejemplo:
-     - Framework: Next.js 14 (App Router)
-     - Base de datos: Supabase (PostgreSQL + Auth + Storage)
-     - Estilos: Tailwind CSS + shadcn/ui
-     - Despliegue: Vercel
-     - Pagos: Stripe
-     - Email: Resend -->
-
-- Framework: <!-- ... -->
-- Base de datos: <!-- ... -->
-- Estilos: <!-- ... -->
-- Despliegue: <!-- ... -->
-- Otras integraciones: <!-- ... -->
-
----
-
-## Estructura de carpetas
-
-<!-- Documenta aquí la estructura real del proyecto una vez inicializado.
-     Ejemplo:
-     src/
-     ├── app/          → rutas (App Router)
-     ├── components/   → componentes reutilizables
-     ├── lib/          → utilidades, clientes de servicios externos
-     ├── hooks/        → custom hooks
-     └── types/        → tipos TypeScript compartidos
-     
-     docs/             → documentación del proyecto (ver sección anterior)
-     changelog/        → registro de cambios (ver protocolo más abajo)
-     mejoras/          → ideas futuras no implementadas -->
-
----
-
-## Convenciones de código
-
-<!-- Define aquí las reglas de estilo específicas del proyecto.
-     Ejemplo:
-     - TypeScript estricto. No usar `any`.
-     - Componentes en PascalCase, archivos en kebab-case.
-     - Toda función async debe manejar errores explícitamente.
-     - No usar `console.log` en producción.
-     - Comentarios en español. -->
-
-- Gestor de paquetes: pnpm v11. No usar npm ni yarn.
-- Idioma de comentarios y variables: <!-- español / inglés -->
-- Nombrado de componentes: <!-- PascalCase -->
-- Nombrado de archivos: <!-- kebab-case -->
-- <!-- Añade más reglas según el proyecto -->
-
----
-
-## Qué NO hacer
-
-<!-- Lista de antipatrones específicos de este proyecto.
-     Ejemplo:
-     - No modificar el esquema de Supabase directamente desde el cliente; usar migraciones.
-     - No almacenar tokens en localStorage; usar cookies httpOnly.
-     - No crear componentes nuevos sin consultar docs/design-system.md primero.
-     - No hacer fetch directo a APIs externas desde componentes; usar server actions o route handlers. -->
-
-- No usar `npm` ni `yarn`. Siempre `pnpm` (v11).
-- No escribir claves ni tokens reales en `.mcp.json`: el archivo se commitea. Usa `${VARIABLE}` y
-  guarda el valor en `.env.local` o en el entorno del shell.
-- No instalar servidores MCP por tu cuenta: pregunta antes, según el "Protocolo de MCPs".
-- No ejecutar un `claude mcp add` copiado de una fuente que no sea el proveedor oficial, ni sin
-  haberle enseñado antes el comando al usuario.
-- <!-- ... -->
-
----
-
 ## Protocolo de cambios (obligatorio)
 
 Cada vez que hagas un cambio importante en el proyecto, debes:
@@ -287,12 +255,6 @@ Usa `/changelog` para crear la entrada siguiendo el formato del proyecto.
 [Contexto o motivación del cambio]
 ```
 
-Si la carpeta `changelog/` no existe, créala antes de escribir el archivo.
-
-Mientras el repo siga siendo la plantilla sin inicializar (existe `.template/`), los cambios
-sobre el andamiaje se registran en `.template/changelog/`, no en `changelog/`. Así quien use la
-plantilla arranca con el changelog limpio.
-
 ### 2. Actualizar la documentación afectada
 
 Si el cambio afecta algo que está documentado en `docs/`, actualiza ese archivo en la misma sesión. No dejes documentación desincronizada.
@@ -302,19 +264,26 @@ Ejemplos:
 - Nuevo componente o patrón visual → actualizar `docs/design-system.md`
 - Cambio en la arquitectura de carpetas → actualizar `docs/architecture.md`
 - Nueva funcionalidad en scope → actualizar `docs/prd.md` y `docs/roadmap.md`
+- Fase del roadmap completada → marcarla en `docs/roadmap.md`
 - Nuevo servidor MCP configurado → actualizar `docs/architecture.md` (sección "MCPs del proyecto")
+- **Trampa nueva del stack que te haya costado tiempo** → añadirla a "Trampas
+  conocidas del stack" en `docs/architecture.md`. Es lo que evita que el
+  siguiente la repita.
 
 ### 3. Actualizar README.md si aplica
 
-Si el cambio afecta cómo se instala, inicializa o usa el proyecto, actualizar `README.md`.
-
-El `README.md` describe siempre el proyecto en su estado actual. Si encuentras en él (o en
-cualquier doc) restos de la plantilla, reescríbelos en esta misma sesión.
+El `README.md` está escrito **para personas sin perfil técnico** que se
+descargan el repositorio. Si un cambio afecta a cómo se instala o se usa el
+proyecto, actualízalo manteniendo ese registro: sin jerga, explicando el porqué.
 
 ### 4. Revisión de seguridad
 
 Antes de mergear a producción, o cuando el usuario lo pida, ejecuta `/security-review`.
 Analiza los cambios en busca de vulnerabilidades, credenciales expuestas y problemas de seguridad.
+
+Presta atención especial a: claves de servicio con prefijo público, políticas
+RLS que expongan datos financieros, y claves de API accesibles desde el
+navegador.
 
 ---
 
@@ -326,14 +295,12 @@ Analiza los cambios en busca de vulnerabilidades, credenciales expuestas y probl
 
 Si por algún motivo abres el PR manualmente desde GitHub, tendrás que rellenar la plantilla a mano — es el comportamiento esperado de GitHub, no un error del flujo.
 
----
-
 Cuando el agente crea un PR, debe rellenar la plantilla de `.github/pull_request_template.md` completa antes de enviarlo:
 
 1. Rellena las secciones `¿Qué se hizo?` y `Motivación` con el contexto real del cambio (no dejarlo en blanco ni con el placeholder).
 2. Marca con `[x]` la casilla correcta en `Tipo de cambio`. Usa las mismas categorías que el changelog: Feature, Fix, Refactor, Migración, Documentación o Configuración.
 3. Repasa el checklist y marca con `[x]` **solo lo que hayas verificado de verdad**. Si no has hecho algo, déjalo sin marcar.
-4. Si un punto del checklist no aplica (por ejemplo, no hay nada que probar en local para un cambio puramente de markdown), indícalo explícitamente en la descripción del PR en lugar de marcarlo a ciegas o dejarlo en silencio.
+4. Si un punto del checklist no aplica, indícalo explícitamente en la descripción del PR en lugar de marcarlo a ciegas o dejarlo en silencio.
 
 El checklist no es burocracia: es el último filtro para que documentación, changelog, pruebas y revisión de seguridad no se queden a medias cuando hay prisa por mergear.
 
@@ -345,14 +312,26 @@ Las ideas de mejora que no entran en el sprint actual se anotan en `mejoras/`.
 
 Usa `/mejora` para añadir una entrada al backlog sin interrumpir el flujo de trabajo.
 
-**Formato sugerido:** un archivo Markdown por área temática o un único `mejoras/backlog.md`.
 **Contenido mínimo por idea:** título, descripción breve, motivación, prioridad estimada.
-
-Si la carpeta `mejoras/` no existe, créala.
 
 ---
 
 ## Notas adicionales
 
-<!-- Cualquier otra instrucción específica del proyecto que no encaje en las secciones anteriores.
-     Ejemplos: credenciales de entorno necesarias, comandos de desarrollo, quirks conocidos del stack. -->
+**Comandos:**
+
+```bash
+pnpm dev        # desarrollo
+pnpm test       # 95 tests del motor
+pnpm build      # compilar
+pnpm baseline   # regenerar el oráculo del motor (requiere Python 3 + numpy)
+```
+
+**Sobre el motor de Python.** `motor-python/` no forma parte de la aplicación:
+es el motor original, conservado como oráculo de verificación del port. Solo se
+ejecuta para regenerar `baseline.json` cuando cambia una regla de criterio.
+
+**Sobre Next.js 16.** `next dev` genera un `AGENTS.md` en la raíz avisando de
+que esta versión trae cambios respecto a lo que tienes memorizado. Hazle caso y
+consulta `node_modules/next/dist/docs/` antes de escribir rutas o
+configuración. No lo borres del diff: se regenera solo.

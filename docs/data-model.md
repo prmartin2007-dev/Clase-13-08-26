@@ -1,77 +1,148 @@
 # Modelo de datos
 
-<!-- Actualizar este archivo cada vez que se añada, modifique o elimine una tabla o relación.
-     El agente de codificación debe consultar este archivo antes de hacer cualquier migración. -->
+> El esquema ya está escrito en `supabase/migrations/0001_esquema_inicial.sql`.
+> Este documento explica **por qué** es así.
 
 ---
 
-## Entidades principales
+## Las cuatro tablas de la entrevista
 
-<!-- Por cada tabla, describe: nombre, propósito, campos con tipo y restricciones.
-     Ejemplo:
-     
-     ### users (gestionada por Supabase Auth)
-     Tabla nativa de Supabase. No se modifica directamente.
-     
-     ### profiles
-     Extensión de `users` con datos de la aplicación.
-     | Campo | Tipo | Descripción |
-     |-------|------|-------------|
-     | id | uuid (FK → auth.users) | Identificador del usuario |
-     | username | text (único) | Nombre de usuario público |
-     | avatar_url | text | URL del avatar en Storage |
-     | created_at | timestamptz | Fecha de creación |
--->
-
----
-
-## Relaciones entre entidades
-
-<!-- Diagrama en Mermaid con las relaciones entre tablas.
-     Ejemplo:
-     ```mermaid
-     erDiagram
-       profiles ||--o{ collections : "tiene"
-       collections ||--o{ items : "contiene"
-     ```
--->
-
-```mermaid
-erDiagram
-  ENTIDAD_A ||--o{ ENTIDAD_B : "relación"
+```
+clientes ──1:N──▶ entrevistas ──1:N──▶ mensajes
+                        │
+                        └──1:N──▶ fichas ──1:N──▶ analisis ──1:N──▶ planes
 ```
 
+| Tabla | Qué guarda |
+|---|---|
+| `clientes` | Nombre, correo opcional y **fecha de consentimiento**. |
+| `entrevistas` | Estado, token secreto del enlace y caducidad. |
+| `mensajes` | La conversación completa, mensaje a mensaje. |
+| `fichas` | Los datos capturados, en `jsonb`, versionados. |
+| `analisis` | La salida del motor: todos los números del informe. |
+| `planes` | El texto entregado al cliente, con su descargo. |
+
+### Por qué los mensajes se guardan desde el primer turno
+
+El modelo no tiene memoria: en cada turno hay que reenviarle la conversación
+entera. Así que el historial tiene que estar donde el servidor pueda leerlo, no
+en el navegador. Guardarlo además hace que una entrevista abandonada se pueda
+retomar y que Marta pueda leer qué dijo el cliente exactamente.
+
+### Por qué las fichas se versionan
+
+Una ficha cerrada **no se sobrescribe nunca**. Si hay que rehacerla, se crea
+una versión nueva. Es la misma regla que en la versión de escritorio
+(`ficha-[nombre]-AAAA-MM-DD.md`), y existe porque un plan tiene que poder
+justificarse con los datos exactos que lo generaron, no con los de después.
+
+### Por qué `analisis` guarda versión de motor y de reglas
+
+Sin eso, un informe de hace seis meses es irreproducible: no sabrías con qué
+supuestos se calculó. Los criterios se revisan al menos una vez al año, así que
+esto pasa de verdad.
+
 ---
 
-## Políticas de acceso (RLS)
+## El contrato de la ficha
 
-<!-- Si usas Supabase, documenta aquí las Row Level Security policies activas.
-     Por tabla: qué operaciones están permitidas y bajo qué condiciones.
-     Ejemplo:
-     
-     ### profiles
-     - SELECT: cualquier usuario autenticado puede leer cualquier perfil
-     - UPDATE: solo el propio usuario puede actualizar su perfil
-     - DELETE: deshabilitado -->
+Es el corazón del sistema. Las claves vienen de
+`docs/criterio/instrucciones-motor.md` §2 y **no se renombran**: el motor y el
+redactor dependen de ellas. El tipo en código está en `src/lib/motor/ficha.ts`.
+
+| Bloque | Claves |
+|---|---|
+| 1 · Objetivo | `objetivo_descripcion`, `objetivo_cifra`, `objetivo_plazo` |
+| 2 · Situación | `ingresos_netos_mes`, `ingresos_estabilidad` |
+| 3 · Gasto | `gasto_total_mes` |
+| 4 · Ahorro actual | `aportacion_mensual_actual` |
+| 5 · Patrimonio | `patrimonio_total`, `patrimonio_distribucion` |
+| 6 · Deudas | `deudas` |
+| 7 · Colchón | `colchon_meses` |
+| 8 · Riesgo | `riesgo_experiencia`, `riesgo_escenario`, `riesgo_perfil_derivado` |
+
+### Un dato nunca viaja solo
+
+```ts
+interface Dato<T> {
+  valor: T | null;
+  etiqueta: 'confirmado' | 'estimado' | 'pendiente';
+  cita?: string;      // palabras textuales del cliente
+  supuesto?: string;  // si se aplicó un extremo prudente de un rango
+}
+```
+
+- **`etiqueta`** decide el modo del informe. Es el campo más importante del
+  sistema entero.
+- **`cita`** es la trazabilidad. Cuando Marta vea un número raro, quiere leer
+  qué dijo el cliente.
+- **`supuesto`** documenta el sesgo aplicado: si dio «4 o 5 meses» de colchón,
+  se usa 4 y aquí queda escrito por qué.
+
+### Cómo se asigna la etiqueta
+
+| Etiqueta | Cuándo |
+|---|---|
+| `confirmado` | El cliente dio el dato con claridad, o lo corrigió en la pantalla de confirmación. |
+| `estimado` | Se obtuvo ofreciéndole rangos, o dijo una aproximación. |
+| `pendiente` | Se preguntó, hubo rebote, y sigue sin haber dato. |
+
+Un dato elegido de una lista de rangos **no es lo mismo** que un dato que el
+cliente sabía. Confundirlos es el fallo más común al implementar la captura.
+
+### Las deudas son un caso aparte
+
+```ts
+type Deudas =
+  | { tipo: 'lista'; deudas: Deuda[] }
+  | { tipo: 'ninguna' }
+  | { tipo: 'pendiente'; motivo: 'negativa_cliente' | 'no_preguntado' }
+  | { tipo: 'solo_flag'; hayInteresAlto: boolean };
+```
+
+Modelado como unión a propósito, para obligar a tratar el cuarto caso.
+
+Si el cliente **se niega** a hablar de sus deudas, eso no es «un dato menos»:
+la recomendación queda **suspendida** entera (R9). Sin saber si hay una tarjeta
+al 20 %, el sistema podría recomendarle invertir a alguien que primero debería
+cancelarla.
 
 ---
 
-## Migraciones
+## Modos del informe
 
-<!-- Registro de las migraciones aplicadas en orden cronológico.
-     Ejemplo:
-     | Fecha | Archivo | Descripción |
-     |-------|---------|-------------|
-     | 2024-01-15 | 001_initial_schema.sql | Creación de tablas iniciales |
-     | 2024-01-22 | 002_add_avatar.sql | Campo avatar_url en profiles | -->
+`determinarModo()` en `src/lib/motor/ficha.ts` lo decide:
 
-| Fecha | Archivo | Descripción |
-|-------|---------|-------------|
-| <!-- --> | <!-- --> | <!-- --> |
+| Modo | Cuándo | Qué se emite |
+|---|---|---|
+| `completo` | Todas las variables críticas presentes (aunque alguna sea `estimado`) | Diagnóstico + propuesta ejecutable |
+| `condicionado` | Falta alguna crítica | Diagnóstico + escenarios «si X fuera…». Sin propuesta |
+| `suspendido` | Negativa del cliente sobre deudas | Diagnóstico descriptivo. Recomendación expresamente suspendida |
 
 ---
 
-## Datos seed
+## Seguridad de acceso
 
-<!-- Si el proyecto necesita datos iniciales para funcionar (categorías, roles, configuración...),
-     documenta aquí qué datos se insertan y dónde está el script de seed. -->
+**RLS activado en todas las tablas. Ninguna política para el rol anónimo.**
+
+- **Marta** entra con Supabase Auth. Estar en la tabla `asesores` *es* el
+  permiso: la función `es_asesor()` lo comprueba.
+- **El cliente** no habla con la base de datos. Sus escrituras pasan por rutas
+  de servidor que validan el token de la entrevista y usan la clave de
+  servicio.
+
+Que no haya políticas para `anon` es deliberado: el día que se filtre la clave
+pública, la base de datos no expone nada.
+
+Las escrituras tampoco tienen políticas. Todo pasa por el servidor, que es
+quien garantiza que una ficha no se modifica a mano después de haber calculado
+el plan.
+
+---
+
+## Campos denormalizados
+
+`fichas` repite fuera del `jsonb` unos pocos campos (`objetivo_cifra`,
+`objetivo_plazo`, `perfil`, `tipo_de_meta`). Es duplicación consciente: el
+listado del panel necesita ordenar y filtrar sin abrir el `jsonb` de cada
+cliente. Se escriben en el mismo momento que la ficha y nunca por separado.
