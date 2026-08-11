@@ -45,13 +45,15 @@ comment on table asesores is
 
 -- ── Clientes ────────────────────────────────────────────────────────────────
 
+-- El cliente se crea cuando da su nombre y su correo dentro del chat, no antes.
+-- Es el momento en que un visitante anónimo se convierte en lead.
 create table clientes (
   id          uuid primary key default gen_random_uuid(),
   nombre      text not null,
-  email       text,
-  -- RGPD: consentimiento explícito antes de la primera pregunta. Sin fecha
-  -- aquí, la entrevista no debe haber empezado.
-  consentimiento_en timestamptz,
+  -- Único: si alguien vuelve a hacer una entrevista con el mismo correo, se
+  -- enlaza al mismo cliente en vez de duplicar el lead. Normalizar a
+  -- minúsculas en la aplicación antes de insertar.
+  email       text not null unique,
   creado_en   timestamptz not null default now()
 );
 
@@ -59,17 +61,45 @@ create table clientes (
 
 create table entrevistas (
   id            uuid primary key default gen_random_uuid(),
-  cliente_id    uuid not null references clientes (id) on delete cascade,
+
+  -- NULL hasta que el visitante da su nombre y su correo. Una entrevista
+  -- abandonada antes de eso no deja ningún dato personal: es exactamente lo
+  -- que pide el principio de minimización del RGPD.
+  cliente_id    uuid references clientes (id) on delete cascade,
+
   estado        estado_entrevista not null default 'en_curso',
+
   -- Secreto que el cliente lleva en su URL. Es lo único que autoriza a
-  -- escribir en esta entrevista desde las rutas de servidor.
+  -- escribir en esta entrevista desde las rutas de servidor. Lo genera el
+  -- sistema al aceptar el consentimiento; nadie tiene que repartirlo a mano.
   token         uuid not null unique default gen_random_uuid(),
-  expira_en     timestamptz not null default (now() + interval '7 days'),
+
+  -- RGPD: la entrevista NO existe sin consentimiento previo. Por eso la fila
+  -- se crea en el momento de aceptar y la columna no admite nulos.
+  consentimiento_en timestamptz not null default now(),
+
+  expira_en     timestamptz not null default (now() + interval '30 days'),
   iniciada_en   timestamptz not null default now(),
   completada_en timestamptz
 );
 
 create index on entrevistas (cliente_id);
+
+-- ── Control de abuso ────────────────────────────────────────────────────────
+-- La entrevista es pública: cualquiera puede abrirla desde la landing, y cada
+-- mensaje cuesta dinero en la API del modelo. Sin límite, recargar la página
+-- en bucle vacía el saldo.
+--
+-- Se guarda un HASH de la IP, nunca la IP: sigue sirviendo para contar y deja
+-- de ser un dato personal identificable.
+create table limites_uso (
+  id            bigint generated always as identity primary key,
+  ip_hash       text not null,
+  accion        text not null,        -- 'crear_entrevista' | 'enviar_mensaje'
+  creado_en     timestamptz not null default now()
+);
+
+create index on limites_uso (ip_hash, accion, creado_en desc);
 
 -- ── Mensajes ────────────────────────────────────────────────────────────────
 
@@ -88,7 +118,13 @@ create index on mensajes (entrevista_id, id);
 
 create table fichas (
   id            uuid primary key default gen_random_uuid(),
+
+  -- Obligatorio, a diferencia de `entrevistas.cliente_id`. Es un invariante
+  -- deliberado: no puede haber datos financieros de alguien de quien no
+  -- sabemos ni el nombre. Si esta restricción salta, el orden del flujo está
+  -- mal: el nombre y el correo se piden ANTES de los 8 bloques.
   cliente_id    uuid not null references clientes (id) on delete cascade,
+
   entrevista_id uuid not null references entrevistas (id) on delete cascade,
   -- Nunca se sobrescribe una ficha: se versiona, igual que hacía el motor de
   -- escritorio con `ficha-[nombre]-AAAA-MM-DD.md`.
@@ -167,6 +203,7 @@ alter table mensajes    enable row level security;
 alter table fichas      enable row level security;
 alter table analisis    enable row level security;
 alter table planes      enable row level security;
+alter table limites_uso enable row level security;
 
 create or replace function es_asesor() returns boolean
 language sql stable security definer set search_path = public as $$

@@ -19,3 +19,30 @@ Descripción breve de la mejora y por qué aportaría valor.
 
 ---
 
+### [MEJORA-01] Invitación directa a un cliente concreto
+**Área:** Backend / UX
+**Prioridad estimada:** Baja
+**Origen:** Descartado al pasar a entrada pública
+
+Permitir que la asesora genere un enlace de entrevista para alguien con quien
+ya está hablando, sin que esa persona pase por la landing. Era el diseño
+inicial del producto y se descartó porque, como **único** camino de entrada,
+hacía que la aplicación no sirviera de nada hasta tener un cliente. Como opción
+secundaria sigue teniendo sentido.
+
+### [MEJORA-02] Envío del plan por correo
+**Área:** Backend
+**Prioridad estimada:** Media
+**Origen:** El correo ya se captura, pero hoy solo identifica al lead
+
+Enviar al cliente su plan por correo al terminar, y avisar a la asesora cuando
+entra un lead nuevo.
+
+### [MEJORA-03] Verificación del correo
+**Área:** Backend
+**Prioridad estimada:** Baja
+**Origen:** Riesgo de leads basura en el flujo público
+
+Hoy el correo se acepta sin comprobar. Verificarlo mejoraría la calidad de los
+leads, a cambio de meter fricción en mitad de una conversación que presume
+justamente de no tenerla. Medir antes de decidir.

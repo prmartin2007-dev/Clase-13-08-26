@@ -76,6 +76,13 @@ sistema no hace nada que ella no haya autorizado por escrito.
 
 ### En alcance
 
+**F0 · Landing y captación.** Página pública con un botón que lleva al
+diagnóstico. Al aceptar el consentimiento se crea la entrevista; el asistente
+pide nombre y correo conversando, y con eso se crea el cliente.
+
+Es la puerta de entrada del producto y también su mecanismo de captación: **el
+sistema genera sus propios leads**, sin que nadie tenga que repartir enlaces.
+
 **F1 · Entrevista conversacional.** Chat que sigue
 `docs/criterio/plantilla-entrevista.md`: 8 bloques, una pregunta por mensaje,
 máximo un rebote por variable. Los datos se capturan **turno a turno**, cada
@@ -97,9 +104,10 @@ de los números que le da el motor.
 **F5 · Panel de la asesora.** Listado de clientes con su estado, y ficha
 individual con la visualización del diagnóstico.
 
-**F6 · Consentimiento y descargo.** Consentimiento explícito antes de la
-primera pregunta. El descargo de «orientación educativa, no asesoramiento
-regulado» visible en la interfaz y en todo plan emitido.
+**F6 · Consentimiento y descargo.** Consentimiento explícito antes de recoger
+ningún dato, incluyendo que el correo se usará para que un asesor pueda
+contactar. El descargo de «orientación educativa, no asesoramiento regulado»
+visible en la interfaz y en todo plan emitido.
 
 ### Fuera de alcance
 
@@ -123,7 +131,11 @@ regulado» visible en la interfaz y en todo plan emitido.
 - **Protección de datos.** Datos financieros personales: región europea,
   consentimiento previo, y ninguna tabla accesible sin pasar por el servidor.
 - **Tolerancia al abandono.** Una entrevista dejada a medias conserva lo
-  capturado hasta ese punto.
+  capturado hasta ese punto. Si se abandona antes de dar nombre y correo, no
+  queda ningún dato personal.
+- **Resistencia al abuso.** La entrevista es pública y cada mensaje cuesta
+  dinero en la API del modelo. Límite de entrevistas por IP y hora, y de
+  mensajes por entrevista.
 
 ---
 
@@ -153,3 +165,10 @@ reabran en cada sesión; el razonamiento completo está en
 | Extracción de datos turno a turno | Procesar la conversación entera al final |
 | Chat + pantalla de confirmación editable | Solo chat, o solo formulario |
 | El motor se hereda verificado y no se reescribe | Regenerarlo desde las reglas |
+| **Entrada pública desde una landing** | **Que la asesora genere un enlace por cliente** |
+
+Sobre la última: el diseño inicial era que Marta diera de alta a cada cliente y
+le enviara un enlace. Se descartó por un motivo que lo invalida entero — **hasta
+que Marta no tuviera un cliente, la aplicación no servía para nada**. Eso no es
+un producto, es una herramienta interna. Con entrada pública el sistema capta
+por sí solo y Marta recibe leads ya diagnosticados.

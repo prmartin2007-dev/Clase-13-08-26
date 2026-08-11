@@ -101,6 +101,38 @@ y escriben con la clave de servicio. **No hay políticas de acceso para el rol
 anónimo**: si algún día se filtra la clave pública, la base de datos no expone
 nada.
 
+### 7. La entrada es pública, y el token lo genera el sistema
+
+Cualquiera entra desde la landing. No hay enlaces que repartir ni altas
+previas: al aceptar el consentimiento se crea la entrevista con su token, y esa
+URL es la credencial del visitante.
+
+**Por qué:** el diseño inicial hacía que la asesora diera de alta a cada
+cliente y le enviara su enlace. Eso significaba que, hasta que ella no tuviera
+un cliente, la aplicación no servía para nada — no era un producto, era una
+herramienta interna. Con entrada pública el sistema capta por sí solo.
+
+La seguridad no cambia: el token sigue siendo lo único que autoriza a leer o
+escribir en una entrevista. Solo cambia quién lo emite.
+
+Lo que sí aparece es una **superficie de abuso que antes no existía**: un chat
+público que llama a una API de pago. Ver la sección siguiente.
+
+---
+
+## Protección del flujo público
+
+La entrevista es abierta y cada mensaje cuesta dinero en la API del modelo.
+
+| Medida | Dónde |
+|---|---|
+| Límite de entrevistas nuevas por IP y hora | Ruta que crea la entrevista |
+| Tope de mensajes por entrevista | Ruta del chat (la plantilla ya marca ~12 intercambios) |
+| Caducidad de la entrevista a 30 días | `entrevistas.expira_en` |
+
+Se guarda un **hash** de la IP en `limites_uso`, nunca la IP en claro: sirve
+igual para contar y deja de ser un dato personal identificable.
+
 ---
 
 ## Estructura de carpetas
@@ -108,6 +140,7 @@ nada.
 ```
 src/
 ├── app/
+│   ├── page.tsx               la landing pública
 │   ├── entrevista/[token]/    la entrevista del cliente
 │   ├── plan/[token]/          el plan entregado
 │   ├── panel/                 el panel de la asesora (requiere sesión)

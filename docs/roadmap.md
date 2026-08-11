@@ -19,6 +19,11 @@
 | Documentación del proyecto | ✅ Completa |
 | Aplicación | ⬜ Por construir |
 
+> **Si ya aplicaste una versión anterior del esquema**, vuelve a aplicarlo: las
+> tablas `clientes` y `entrevistas` cambiaron al pasar a entrada pública, y se
+> añadió `limites_uso`. Lo más rápido es borrar las tablas y ejecutar el
+> archivo entero otra vez.
+
 ---
 
 ## Fase 1 · Esqueleto
@@ -65,22 +70,49 @@ la aplicación conecta sin errores.
 
 ---
 
-## Fase 3 · La entrevista que habla
+## Fase 3 · Landing y entrada al diagnóstico
 
-Chat funcional siguiendo `docs/criterio/plantilla-entrevista.md`, todavía sin
-capturar datos.
+La puerta del producto. **Cualquiera entra por aquí: no hay enlaces que
+repartir ni altas que hacer.**
 
-- Ruta de servidor contra la API de Anthropic.
-- Prompt de sistema con la plantilla: 8 bloques, una pregunta por mensaje, un
-  rebote por variable, tono sin juicios.
-- Cada mensaje se guarda en `mensajes`.
+- Landing pública sencilla: qué es, para quién, y un botón para empezar.
+- Pantalla de consentimiento con las **dos finalidades** declaradas: procesar
+  sus datos para el diagnóstico, y que un asesor pueda contactarle. Aceptar es
+  una acción explícita, no una frase escrita en el chat.
+- Al aceptar se crea la **entrevista** con su token y se navega a
+  `/entrevista/[token]`. Todavía sin cliente: `cliente_id` es `NULL`.
+- Límite de entrevistas nuevas por IP y hora, guardando un **hash** de la IP.
 
-**Hecho cuando:** se puede mantener la conversación entera, las preguntas van
-en orden y de una en una, y al recargar la página los mensajes siguen ahí.
+**Hecho cuando:** desde la landing se llega a una entrevista con su URL propia,
+la fila aparece en `entrevistas` con su fecha de consentimiento, y al recargar
+esa URL se sigue en la misma entrevista.
+
+**Y una comprobación que importa:** sin aceptar el consentimiento no se puede
+llegar al chat de ninguna forma.
 
 ---
 
-## Fase 4 · La entrevista que escucha
+## Fase 4 · La entrevista que habla
+
+Chat funcional siguiendo `docs/criterio/plantilla-entrevista.md`, todavía sin
+capturar los datos financieros.
+
+- Ruta de servidor contra la API de Anthropic.
+- **El asistente abre pidiendo nombre y correo**, conversando, antes de los 8
+  bloques. Con esos dos datos se crea el **cliente** y se enlaza a la
+  entrevista. Si el correo ya existe, se enlaza al cliente existente en vez de
+  duplicarlo.
+- Prompt de sistema con la plantilla: 8 bloques, una pregunta por mensaje, un
+  rebote por variable, tono sin juicios.
+- Cada mensaje se guarda en `mensajes`. Tope de mensajes por entrevista.
+
+**Hecho cuando:** se puede mantener la conversación entera, las preguntas van
+en orden y de una en una, al recargar la página los mensajes siguen ahí, y en
+`clientes` aparece una fila con el nombre y el correo que diste.
+
+---
+
+## Fase 5 · La entrevista que escucha
 
 **La fase decisiva del proyecto.** Aquí la conversación se vuelve datos.
 
@@ -100,19 +132,19 @@ chat funcione.
 
 ---
 
-## Fase 5 · Confirmación y cierre
+## Fase 6 · Confirmación y cierre
 
 - Pantalla de resumen editable en lenguaje llano.
 - Correcciones → `confirmado`.
 - Cierre y versionado de la ficha.
-- Consentimiento previo y descargo visible.
+- Descargo de orientación educativa visible, no escondido.
 
 **Hecho cuando:** se llega al final, se corrige un dato, y en la base de datos
-aparece cambiado y como `confirmado`. Y no se puede empezar sin consentir.
+aparece cambiado y como `confirmado`.
 
 ---
 
-## Fase 6 · Diagnóstico
+## Fase 7 · Diagnóstico
 
 Conectar el motor, que ya está hecho.
 
@@ -127,7 +159,7 @@ recomendación.
 
 ---
 
-## Fase 7 · El plan en cristiano
+## Fase 8 · El plan en cristiano
 
 - Redacción por el modelo de las 8 secciones fijas, **a partir del JSON del
   motor**. Ni un número generado por el modelo.
@@ -139,7 +171,7 @@ está también en `analisis`.
 
 ---
 
-## Fase 8 · El panel de Marta
+## Fase 9 · El panel de Marta
 
 - Auth y tabla `asesores`.
 - Listado ordenable por banda de probabilidad.
@@ -150,7 +182,7 @@ meta en riesgo.
 
 ---
 
-## Fase 9 · Publicación
+## Fase 10 · Publicación
 
 Despliegue en Vercel, variables de entorno en el servidor, `/security-review`,
 y repaso de que no queda ninguna clave de servicio con prefijo público.

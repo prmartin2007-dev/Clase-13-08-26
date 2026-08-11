@@ -15,12 +15,35 @@ clientes ──1:N──▶ entrevistas ──1:N──▶ mensajes
 
 | Tabla | Qué guarda |
 |---|---|
-| `clientes` | Nombre, correo opcional y **fecha de consentimiento**. |
-| `entrevistas` | Estado, token secreto del enlace y caducidad. |
+| `clientes` | Nombre y correo. **Correo único**: es el identificador del lead. |
+| `entrevistas` | Estado, token, **fecha de consentimiento** y caducidad. |
 | `mensajes` | La conversación completa, mensaje a mensaje. |
 | `fichas` | Los datos capturados, en `jsonb`, versionados. |
 | `analisis` | La salida del motor: todos los números del informe. |
 | `planes` | El texto entregado al cliente, con su descargo. |
+| `limites_uso` | Registro de uso por hash de IP, para frenar el abuso. |
+
+### El orden de creación importa
+
+La entrevista **nace antes que el cliente**, y eso es deliberado:
+
+1. El visitante acepta el consentimiento → se crea la **entrevista** con su
+   token. Todavía es anónima: `cliente_id` es `NULL`.
+2. Da su nombre y su correo dentro del chat → se crea el **cliente** y se
+   enlaza.
+
+Así, quien abandone antes del paso 2 no deja ningún dato personal en la base de
+datos. Es el principio de minimización del RGPD aplicado al esquema, no solo a
+la interfaz.
+
+Por eso el consentimiento vive en `entrevistas` y no en `clientes`: ocurre
+antes de que exista el cliente, y es lo que autoriza a recoger sus datos.
+
+### Por qué el correo es único
+
+Es el identificador del lead. Si alguien vuelve a hacer una entrevista con el
+mismo correo, se enlaza al mismo cliente en vez de duplicarlo — un cliente,
+varias entrevistas. Normalizar a minúsculas en la aplicación antes de insertar.
 
 ### Por qué los mensajes se guardan desde el primer turno
 
@@ -130,6 +153,12 @@ cancelarla.
 - **El cliente** no habla con la base de datos. Sus escrituras pasan por rutas
   de servidor que validan el token de la entrevista y usan la clave de
   servicio.
+
+Que la entrada sea pública **no debilita esto**. El token sigue siendo la
+credencial: lo único que cambia es quién lo genera. Antes lo creaba Marta al
+dar de alta a un cliente; ahora lo crea el sistema al aceptarse el
+consentimiento. Nadie puede leer ni escribir en una entrevista cuyo token no
+tenga.
 
 Que no haya políticas para `anon` es deliberado: el día que se filtre la clave
 pública, la base de datos no expone nada.

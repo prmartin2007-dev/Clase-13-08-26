@@ -36,9 +36,18 @@ cada plan que emite.
 
 ## Modelo de uso previsto
 
-El asesor despliega su propia instancia y comparte con cada cliente un enlace
-único a su entrevista. El cliente conversa, recibe su plan, y el asesor lo ve
-en su panel.
+El asesor despliega su propia instancia y **la publica**. Cualquiera que llegue
+a la web puede hacerse el diagnóstico: entra, acepta el consentimiento, deja su
+nombre y su correo, conversa y recibe su plan. El asesor ve el lead en su panel,
+ya diagnosticado y con la conversación completa.
+
+Es decir, **el producto capta por sí solo**. El asesor no tiene que dar de alta
+a nadie ni repartir enlaces: puede usar la aplicación desde el primer día,
+antes de tener un solo cliente.
+
+Eso convierte la herramienta en dos cosas a la vez: un servicio para el
+visitante, y un canal de captación cualificada para el asesor — que recibe a
+alguien que ya ha contado su situación financiera entera.
 
 Monetización natural, aunque queda fuera del alcance actual: suscripción por
 asesor, con límite de entrevistas por plan.
@@ -71,8 +80,13 @@ Consecuencias prácticas, y todas son obligatorias:
 El sistema trata datos financieros de personas identificables: ingresos,
 deudas, patrimonio.
 
-- **Consentimiento explícito** antes de la primera pregunta. Sin él, la
-  entrevista no arranca.
+- **Consentimiento explícito** antes de recoger ningún dato. Sin él, la
+  entrevista no arranca — literalmente: la fila de la entrevista se crea en el
+  momento de aceptar.
+- **Declarar las dos finalidades.** El correo no solo sirve para entregarle su
+  plan: también permite que un asesor le contacte comercialmente. Son
+  finalidades distintas y el texto de consentimiento tiene que decir ambas. Si
+  solo se menciona la primera, el uso comercial no está amparado.
 - **Región europea** en el proveedor de base de datos.
 - **Minimización**: no se pide ningún dato que el diagnóstico no necesite. Por
   eso la entrevista no desglosa gastos por categorías.
@@ -98,3 +112,5 @@ que llegará a su meta cuando probablemente no llegue hace daño real.
 | Un cambio en las reglas no llega al motor | Los supuestos viven en un único archivo (`src/lib/motor/supuestos.ts`) y hay tests que verifican cada valor. |
 | Filtración de datos financieros | El cliente nunca habla con la base de datos; sin políticas de acceso anónimo. |
 | Un plan se interpreta como asesoramiento regulado | Descargo obligatorio, sin productos concretos, sin promesas. |
+| **Alguien agota el saldo de la API** recargando la entrevista pública | Límite por IP y hora, tope de mensajes por entrevista, caducidad a 30 días. Riesgo nuevo al abrir la entrada: con enlaces por invitación no existía. |
+| Leads basura con correos falsos | Asumido de momento. La entrevista dura 5 minutos: quien la completa entera con datos coherentes ya se ha cualificado solo. |
