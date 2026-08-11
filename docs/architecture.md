@@ -233,9 +233,11 @@ cambian según el sistema operativo, y es fácil que alguien se quede atascado e
 la terminal por algo que no tiene nada que ver con el proyecto. Para ejecutar
 una migración una sola vez no compensa.
 
-La vía por defecto es copiar `supabase/migrations/0001_esquema_inicial.sql`
-—desde el repositorio, para tener siempre la versión correcta— y pegarlo en el
-**SQL Editor** de supabase.com. Ver Fase 2 de `docs/roadmap.md`.
+La vía por defecto es pegar el SQL en el **SQL Editor** de supabase.com. Y el
+agente **escribe ese SQL entero en el chat**, además de guardarlo en
+`supabase/migrations/`: quien lo va a ejecutar no tiene por qué abrir archivos
+para encontrarlo. Ver «Cambios en la base de datos» en `CLAUDE.md` y la Fase 2
+de `docs/roadmap.md`.
 
 ---
 

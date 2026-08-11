@@ -134,9 +134,34 @@ mejoras/            → ideas futuras no implementadas
 - No escribir claves ni tokens reales en `.mcp.json`: el archivo se commitea.
   Usa `${VARIABLE}` y guarda el valor en `.env.local`.
 - No instalar servidores MCP por tu cuenta: pregunta antes, según el protocolo.
-- **No propongas el MCP de Supabase para aplicar `0001_esquema_inicial.sql`.**
-  Esa migración se pega a mano en el SQL Editor de supabase.com — ver Fase 2 de
-  `docs/roadmap.md` y «Trampas conocidas del stack» en `docs/architecture.md`.
+- **No propongas el MCP de Supabase para aplicar migraciones.** Se pegan a mano
+  en el SQL Editor de supabase.com — ver «Cambios en la base de datos» más
+  abajo y «Trampas conocidas del stack» en `docs/architecture.md`.
+- **No remitas a un archivo para que el usuario copie SQL.** Si hay que
+  ejecutar algo en Supabase, va escrito entero en el chat.
+
+---
+
+## Cambios en la base de datos
+
+Las migraciones **no se aplican solas**: las ejecuta el usuario a mano en el
+SQL Editor de supabase.com. Por tanto, cada vez que haya SQL que aplicar:
+
+1. **Guárdalo** en `supabase/migrations/` con su número correlativo
+   (`0002_...sql`, `0003_...sql`). Nunca edites una migración ya aplicada:
+   se añade una nueva.
+2. **Muéstralo entero en el chat**, en un bloque ` ```sql `, listo para copiar
+   y pegar. Aunque sean cien líneas. Aunque acabes de escribirlo en un archivo.
+3. **Di dónde va y qué debería pasar después**: «pégalo en el SQL Editor de tu
+   proyecto de Supabase y ejecuta; deberías ver las tablas X, Y y Z».
+
+**No basta con decir «he creado la migración en `supabase/migrations/0002.sql`,
+cópiala y pégala».** Quien está construyendo esto no tiene por qué andar
+abriendo archivos y buscando dónde empieza y dónde acaba el SQL. Enséñaselo
+donde está mirando, que es el chat.
+
+Y no propongas configurar el MCP de Supabase para ahorrarte este paso: ver la
+regla correspondiente en «Qué NO hacer».
 
 ---
 
