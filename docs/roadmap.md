@@ -44,6 +44,22 @@ verde**.
 - Aplicar `supabase/migrations/0001_esquema_inicial.sql`.
 - Clientes de Supabase: uno público y uno de servidor.
 
+**Cómo aplicar el esquema — a mano, no por MCP.** El agente debe indicar al
+usuario:
+
+1. Abrir el proyecto en supabase.com → **SQL Editor**.
+2. Copiar el contenido de `supabase/migrations/0001_esquema_inicial.sql`
+   (desde el repositorio, para tener siempre la versión correcta).
+3. Pegarlo y ejecutarlo ahí.
+
+**No** propongas configurar el MCP de Supabase para esto, aunque lo tengas
+disponible. Es más frágil que copiar y pegar: los comandos de instalación
+cambian según el sistema operativo de cada alumno, y para ejecutar una
+migración una sola vez no compensa el riesgo de que alguien se quede atascado
+en la terminal. El MCP sigue siendo bienvenido más adelante, para tareas que sí
+lo justifiquen (inspeccionar logs, generar tipos TypeScript) — decisión del
+usuario, según el protocolo de MCPs de `CLAUDE.md`.
+
 **Hecho cuando:** las tablas se ven en Supabase, con RLS activado en todas, y
 la aplicación conecta sin errores.
 

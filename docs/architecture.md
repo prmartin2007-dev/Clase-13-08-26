@@ -193,15 +193,30 @@ esa ruta se rompe.
 versión trae cambios respecto a lo que el modelo tiene memorizado. No lo
 borres del diff: se vuelve a crear.
 
+### El esquema de Supabase se aplica a mano, no por MCP
+
+Configurar el MCP de Supabase requiere `claude mcp add` con comandos que
+cambian según el sistema operativo, y es fácil que alguien se quede atascado en
+la terminal por algo que no tiene nada que ver con el proyecto. Para ejecutar
+una migración una sola vez no compensa.
+
+La vía por defecto es copiar `supabase/migrations/0001_esquema_inicial.sql`
+—desde el repositorio, para tener siempre la versión correcta— y pegarlo en el
+**SQL Editor** de supabase.com. Ver Fase 2 de `docs/roadmap.md`.
+
 ---
 
 ## MCPs del proyecto
 
 <!-- Se rellena al configurar servidores MCP, siguiendo el "Protocolo de MCPs"
      de CLAUDE.md: para qué se usa cada uno, con qué alcance y qué variables
-     necesita. Candidato natural: Supabase. -->
+     necesita. -->
 
-Ninguno configurado todavía.
+Ninguno configurado todavía. La aplicación del esquema inicial de Supabase se
+hace deliberadamente **sin** MCP — ver «Trampas conocidas del stack» arriba. El
+MCP de Supabase sigue siendo una opción válida más adelante, para tareas que sí
+lo justifiquen (inspeccionar logs, generar tipos TypeScript), a decisión del
+usuario.
 
 ---
 

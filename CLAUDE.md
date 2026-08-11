@@ -134,6 +134,9 @@ mejoras/            → ideas futuras no implementadas
 - No escribir claves ni tokens reales en `.mcp.json`: el archivo se commitea.
   Usa `${VARIABLE}` y guarda el valor en `.env.local`.
 - No instalar servidores MCP por tu cuenta: pregunta antes, según el protocolo.
+- **No propongas el MCP de Supabase para aplicar `0001_esquema_inicial.sql`.**
+  Esa migración se pega a mano en el SQL Editor de supabase.com — ver Fase 2 de
+  `docs/roadmap.md` y «Trampas conocidas del stack» en `docs/architecture.md`.
 
 ---
 
